@@ -16,7 +16,7 @@
 
 # SlothTidy
 
-**Zero-friction, privacy-first local AI file organization daemon.**  
+**Local AI file organization daemon.**  
 *Built for the Hacktoberfest 2026 "Slow and Steady" Challenge.*
 
 [![CI](https://github.com/tahaenasraoui-debug/sloth-tidy/actions/workflows/ci.yml/badge.svg)](https://github.com/tahaenasraoui-debug/sloth-tidy/actions/workflows/ci.yml)
@@ -28,19 +28,12 @@
 
 </div>
 
----
+## Overview
 
-## The Sloth Ethos
+SlothTidy runs in the background, watches `~/Downloads` and `~/Desktop`, extracts lightweight context once downloads finish writing, and uses a small local language model (`qwen2.5:1.5b` or `llama3.2:1b`) on CPU to categorize, rename (`YYYY-MM-DD-descriptive-slug.ext`), and move files into `~/Documents/Organized`.
 
-Sloths survive by conserving energy. You shouldn't spend yours manually renaming `scan_0042 (1).pdf` or dragging screenshots out of `~/Downloads`.
-
-**SlothTidy** runs quietly in the background, watches your `~/Downloads` and `~/Desktop` folders, extracts lightweight context once downloads finish writing, and uses a small open-weight language model (`qwen2.5:1.5b` or `llama3.2:1b`) running **100% locally on your CPU** to categorize, rename (`YYYY-MM-DD-descriptive-slug.ext`), and file everything into `~/Documents/Organized`.
-
-- **Total Privacy**: Bank statements, tax records, national IDs, and source code never leave `localhost`.
-- **Zero API Costs**: Powered by local **Ollama** or **llama-cpp-python** GGUF models.
-- **Zero Data Loss**: Never overwrites existing files, isolates low-confidence guesses, and logs every move to `~/.config/sloth-tidy/history.jsonl` for instant `sloth-tidy undo` rollbacks.
-
----
+- **Local-only:** File contents stay on `localhost` using Ollama or `llama-cpp-python`.
+- **Safe moves:** Never overwrites existing files, routes low-confidence guesses to a review folder, and logs every move to `~/.config/sloth-tidy/history.jsonl` for `sloth-tidy undo`.
 
 ## Terminal Demo
 
@@ -48,9 +41,7 @@ Sloths survive by conserving energy. You shouldn't spend yours manually renaming
   <img src="./assets/image.png" alt="SlothTidy CLI Demo — Scan and Energy Saved Report Card" width="100%">
 </p>
 
-> *Above: Running `sloth-tidy scan ~/Downloads` to classify incoming PDFs, archives, and screenshots via local `qwen2.5:1.5b`, followed by `sloth-tidy report` to inspect the Sloth Energy Saved Report Card.*
-
----
+> *Running `sloth-tidy scan ~/Downloads` with local `qwen2.5:1.5b`, followed by `sloth-tidy report`.*
 
 ## Key Features
 
@@ -66,8 +57,6 @@ Sloths survive by conserving energy. You shouldn't spend yours manually renaming
   * **Images & Screenshots**: Resolution + EXIF tags via `Pillow`, local OCR via `pytesseract`, and optional Base64 thumbnails for local vision models (`moondream:latest`).
   * **Binaries & Archives**: 8-byte magic header + filename reasoning without reading heavy binary buffers into RAM.
 * **Collision-Safe Atomic Moves & Undo**: Appends `-1`, `-2` on filename collisions (preserving compound extensions like `.tar.gz`) and supports multi-step rollbacks.
-
----
 
 ## Architecture
 
@@ -95,8 +84,6 @@ flowchart TD
     G & H --> I[Collision Resolver & Atomic Move]
     I --> J[Append Audit Record to ~/.config/sloth-tidy/history.jsonl]
 ```
-
----
 
 ## Quickstart
 
@@ -146,8 +133,6 @@ pip install -e .
 pip install -e ".[dev,llama-cpp]"
 ```
 
----
-
 ## CLI Usage
 
 ### 1. Preview Organization with a Dry-Run Scan
@@ -175,7 +160,7 @@ sloth-tidy history --limit 15
 ```
 
 ### 4. Undo Recent Moves
-Changed your mind? Roll back the last `N` organized files to their exact original paths:
+Roll back the last `N` organized files to their original paths:
 
 ```bash
 # Undo the last move
@@ -185,14 +170,12 @@ sloth-tidy undo
 sloth-tidy undo 5
 ```
 
-### 5. Print Your "Sloth Energy Saved" Report Card
-See how much manual toil and cloud API spend the sloth has saved you:
+### 5. Print Activity Report
+Show a summary of organized files and estimated time saved:
 
 ```bash
 sloth-tidy report
 ```
-
----
 
 ## Configuration
 
@@ -229,8 +212,6 @@ ignored_prefixes = [".", "~$", "__"]
 # gguf_fallback_path = "/home/user/.models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
 ```
 
----
-
 ## Running Tests
 
 The test suite covers configuration validation, multi-format content extraction, local LLM inference and heuristic fallbacks, file-lock/readiness watching, dry-run collision tracking, and multi-step `undo` rollbacks:
@@ -239,8 +220,6 @@ The test suite covers configuration validation, multi-format content extraction,
 ruff check .
 pytest -v
 ```
-
----
 
 ## Project Structure
 
@@ -269,8 +248,6 @@ sloth-tidy/
     └── test_watcher.py      # POSIX flock detection, 0-byte readiness, and event dispatch
 ```
 
----
-
 ## Contributing
 
 Contributions, bug reports, and feature suggestions are welcome. For larger changes or new features, please open an issue first to discuss the approach before writing code.
@@ -287,8 +264,6 @@ Contributions, bug reports, and feature suggestions are welcome. For larger chan
 4. Open a Pull Request describing what changed and why (link any related issue).
 
 When reporting bugs, please include steps to reproduce, expected vs. actual behavior, and your environment details (OS, Python version, and local LLM backend).
-
----
 
 ## License
 
