@@ -11,6 +11,7 @@ from rich.panel import Panel
 from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 
+from sloth_tidy import __version__
 from sloth_tidy.config import HISTORY_FILE, load_config
 from sloth_tidy.organizer import (
     HistoryEntry,
@@ -26,6 +27,26 @@ app = typer.Typer(
     add_completion=False,
 )
 console = Console()
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        console.print(f"sloth-tidy {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main(
+    _version: bool = typer.Option(
+        False,
+        "--version",
+        "-V",
+        help="Show the SlothTidy version and exit.",
+        callback=_version_callback,
+        is_eager=True,
+    ),
+) -> None:
+    """Zero-friction, 100% local AI file organization daemon."""
 
 SLOTH_ASCII = r"""
    `""==,,__
@@ -94,7 +115,7 @@ def run(
 
     banner = (
         f"[bold green]{SLOTH_ASCII}[/bold green]\n"
-        f"[bold]SlothTidy Daemon Active[/bold] — slow, steady, 100% local file organization.\n\n"
+        f"[bold]SlothTidy Daemon Active[/bold]: slow, steady, 100% local file organization.\n\n"
         f"[cyan]Inference Endpoint:[/cyan] {config.ollama_endpoint} ([bold]{config.model_name}[/bold])\n"
         f"[cyan]Target Root:[/cyan]        {config.target_root}\n"
         f"[cyan]Mode:[/cyan]               {'DRY-RUN (no files moved)' if dry_run else 'LIVE ATOMIC MOVES'}\n"
@@ -188,17 +209,19 @@ def scan(
 
 @app.command()
 def history(
-    limit: int = typer.Option(20, "--limit", "-n", help="Number of recent entries to display."),
+    limit: int = typer.Option(
+        20, "--limit", "-n", min=1, help="Number of recent entries to display."
+    ),
 ) -> None:
     """Show recently organized files and the sloth's lazy audit log."""
     entries = read_history(HISTORY_FILE)
     if not entries:
-        console.print("[yellow] The audit log is empty. No files have been moved yet.[/yellow]")
+        console.print("[yellow]The audit log is empty. No files have been moved yet.[/yellow]")
         return
 
     recent = list(reversed(entries))[:limit]
     table = Table(
-        title=f" SlothTidy Audit Log (Last {len(recent)} Operations)",
+        title=f"SlothTidy Audit Log (Last {len(recent)} Operations)",
         box=box.SIMPLE_HEAVY,
     )
     table.add_column("ID", style="dim")
@@ -225,7 +248,7 @@ def history(
 @app.command()
 def undo(
     count: int = typer.Argument(
-        1, help="Number of most recent file moves to roll back."
+        1, min=1, help="Number of most recent file moves to roll back."
     ),
 ) -> None:
     """Roll back the last N file operations to their original paths."""
@@ -234,7 +257,7 @@ def undo(
     restored = organizer.undo(count=count)
 
     if not restored:
-        console.print("[yellow] No active file moves found to undo.[/yellow]")
+        console.print("[yellow]No active file moves found to undo.[/yellow]")
         return
 
     for item in restored:
