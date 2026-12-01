@@ -38,10 +38,14 @@ SlothTidy runs in the background, watches `~/Downloads` and `~/Desktop`, extract
 ## Terminal Demo
 
 <p align="center">
-  <img src="./assets/image.png" alt="SlothTidy CLI Demo — Scan and Energy Saved Report Card" width="100%">
+  <img src="./docs/assets/demo.gif" alt="SlothTidy CLI Demo: --help and dry-run scan" width="100%">
 </p>
 
-> *Running `sloth-tidy scan ~/Downloads` with local `qwen2.5:1.5b`, followed by `sloth-tidy report`.*
+<p align="center">
+  <img src="./assets/image.png" alt="SlothTidy CLI Report Card and Classification Table" width="100%">
+</p>
+
+> *Top: interactive `sloth-tidy --help` and `sloth-tidy scan --dry-run` walkthrough. Bottom: local LLM classification followed by `sloth-tidy report`.*
 
 ## Key Features
 
